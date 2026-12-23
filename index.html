@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%}td{border:1px solid var(--ln);padding:
 <input id="cd" placeholder="Código de convite (só para cadastro)">
 <button name="in">Entrar</button><button name="up">Criar conta</button><button type="button" id="rs">Esqueci a senha</button><p id="msg" role="status"></p></form></div>
 <button id="mn" aria-label="Menu">☰</button>
-<aside><svg class="logo" viewBox="0 0 220 64" role="img" aria-label="CEBEP Cyber Café"><defs><linearGradient id="LG2" x1="0" x2="1"><stop stop-color="#00f0ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><g fill="none" stroke="url(#LG2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z"/><path d="M18 30h24v9a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9zM42 32h3a4.5 4.5 0 0 1 0 9h-3M24 37h7M27.500 33.500v7"/><path class="steam" d="M24 24q-3-4 0-8M31 24q-3-4 0-8M38 24q-3-4 0-8"/></g><circle cx="35" cy="35" r="1.6" fill="#ff2bd6"/><circle cx="37.500" cy="39" r="1.600" fill="#00f0ff"/><text x="68" y="35" font-size="32" font-weight="900" font-style="italic" fill="url(#LG2)" textLength="140">CEBEP</text><text x="70" y="52" font-size="11" fill="currentColor" textLength="136">CYBER CAFÉ</text></svg><button id="home">🏠 Início</button><input id="q" placeholder="🔎 Buscar"><button id="new">＋ Nova página</button><button id="nf">📁 Nova pasta</button><button id="mu" hidden>💞 Mural</button><button id="tpl">🧩 Modelos</button><button id="trash">🗑 Lixeira</button><div id="ask"></div><nav id="list"></nav><button id="adm" hidden>⚙ Admin</button><button id="out">Sair</button><div id="st">Carregando…</div></aside>
+<aside><svg class="logo" viewBox="0 0 220 64" role="img" aria-label="CEBEP Cyber Café"><defs><linearGradient id="LG2" x1="0" x2="1"><stop stop-color="#00f0ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><g fill="none" stroke="url(#LG2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z"/><path d="M18 30h24v9a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9zM42 32h3a4.5 4.5 0 0 1 0 9h-3M24 37h7M27.500 33.500v7"/><path class="steam" d="M24 24q-3-4 0-8M31 24q-3-4 0-8M38 24q-3-4 0-8"/></g><circle cx="35" cy="35" r="1.6" fill="#ff2bd6"/><circle cx="37.500" cy="39" r="1.600" fill="#00f0ff"/><text x="68" y="35" font-size="32" font-weight="900" font-style="italic" fill="url(#LG2)" textLength="140">CEBEP</text><text x="70" y="52" font-size="11" fill="currentColor" textLength="136">CYBER CAFÉ</text></svg><button id="home">🏠 Início</button><input id="q" placeholder="🔎 Buscar"><button id="new">＋ Nova página</button><button id="nf">📁 Nova pasta</button><button id="mu" hidden>💞 Mural</button><button id="noc" hidden>🎮 Scripts NOC</button><button id="tpl">🧩 Modelos</button><button id="trash">🗑 Lixeira</button><div id="ask"></div><nav id="list"></nav><button id="adm" hidden>⚙ Admin</button><button id="out">Sair</button><div id="st">Carregando…</div></aside>
 <main id="main"></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script type="module">
@@ -57,12 +57,12 @@ const st=t=>$('#st').textContent=t;
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const hist={};function record(id){if(!P[id])return;const h=hist[id]||={a:[],i:-1},j=JSON.stringify(P[id].blocks);if(h.a[h.i]!==j){h.a.length=h.i+1;h.a.push(j);if(h.a.length>30)h.a.shift();h.i=h.a.length-1}}
 function step(n){record(cur);const h=hist[cur];if(!h?.a[h.i+n])return;h.i+=n;P[cur].blocks=JSON.parse(h.a[h.i]);save();draw()}
-function save(id=cur){if(!ready)return;if(P[id])P[id].up=Date.now();clearTimeout(timers[id]);st('Salvando…');timers[id]=setTimeout(()=>{delete timers[id];record(id);chain[id]=(chain[id]||Promise.resolve()).then(async()=>{try{P[id]?await col.doc(id).set(P[id]):await col.doc(id).delete();st('Salvo ✓')}catch(e){st('⚠️ Não salvou. Copie o texto e recarregue.')}})},600)}
+function save(id=cur){if(!ready)return;if(P[id])P[id].up=Date.now();clearTimeout(timers[id]);st('Salvando…');timers[id]=setTimeout(()=>{delete timers[id];record(id);chain[id]=(chain[id]||Promise.resolve()).then(async()=>{try{P[id]?await col.doc(id).set(P[id]):await col.doc(id).delete();await syncNoc(id);st('Salvo ✓')}catch(e){st('⚠️ Não salvou. Copie o texto e recarregue.')}})},600)}
 function add(parent=''){const id=uid();P[id]={title:'',icon:'📄',cover:0,pos:50,parent,at:Date.now(),blocks:[{t:'text',v:''}]};cur=id;save();draw();$('#ti').focus()}
 const open_=id=>{cur=id;document.body.classList.remove('open');draw()};
 const inside=(a,b)=>{for(let n=0;a&&P[a]&&n<50;n++,a=P[a].parent)if(a===b)return true;return false};
 function move(id,to){if(!P[id]||inside(to,id))return;P[id].parent=to;if(P[to]){P[to].closed=false;save(to)}save(id);draw()}
-async function rm(id){if(!await ask({title:'Mover "'+(P[id]?.title||'Sem título')+'" para a lixeira? Fica 15 dias.',ok:'Mover',danger:true}))return;const p=P[id];if(!p)return;Object.keys(P).filter(c=>P[c].parent===id&&!P[c].del).forEach(c=>{P[c].parent=p.parent;save(c)});p.del=Date.now();if(p.share)await unshare(id);save(id);if(cur===id)cur='@home';$('#mu').hidden=!admin&&!(await getDoc(doc(fs,'users',user.uid))).data()?.casal;draw()}
+async function rm(id){if(!await ask({title:'Mover "'+(P[id]?.title||'Sem título')+'" para a lixeira? Fica 15 dias.',ok:'Mover',danger:true}))return;const p=P[id];if(!p)return;Object.keys(P).filter(c=>P[c].parent===id&&!P[c].del).forEach(c=>{P[c].parent=p.parent;save(c)});p.del=Date.now();if(p.share)await unshare(id);save(id);if(cur===id)cur='@home';draw()}
 function ask({title,value,icon,ok='OK',danger,info}){return new Promise(res=>{const box=$('#ask');box.cancel?.();document.body.classList.add('open');
 let ic=icon;const input=value===undefined?'':el('input',{value,maxLength:80,'ariaLabel':title});
 const done=v=>{box.textContent='';box.cancel=null;res(v)};box.cancel=()=>done(null);
@@ -74,7 +74,7 @@ const alert=t=>ask({title:t,info:true});
 async function folder(parent=''){if(!ready)return;const a=await ask({title:'Nova pasta',value:'',icon:'📁',ok:'Criar'});if(!a)return;const id=uid();P[id]={title:a.v,icon:a.icon,folder:true,cover:2,parent,at:Date.now(),blocks:[]};save(id);if(P[parent])P[parent].closed=false;open_(id)}
 function menu(e,items){e.preventDefault();e.stopPropagation();$('#ctx')?.remove();const m=el('div',{id:'ctx'});items.forEach(([t,f])=>m.append(el('button',{textContent:t,onclick:ev=>{ev.stopPropagation();m.remove();f()}})));document.body.append(m);m.style.left=Math.max(4,Math.min(e.clientX,innerWidth-m.offsetWidth-4))+'px';m.style.top=Math.max(4,Math.min(e.clientY,innerHeight-m.offsetHeight-4))+'px'}
 addEventListener('click',()=>$('#ctx')?.remove());addEventListener('keydown',e=>{if(e.key==='Escape'){$('#ctx')?.remove();$('#pop')?.remove()}});
-const pageMenu=(e,id)=>menu(e,[['↗ Abrir',()=>open_(id)],['📄 Nova página dentro',()=>add(id)],['📁 Nova pasta dentro',()=>folder(id)],['✏️ Renomear',async()=>{const a=await ask({title:'Renomear',value:P[id].title,ok:'Salvar'});if(a&&P[id]){P[id].title=a.v;save(id);draw()}}],['😀 Trocar ícone',()=>{open_(id);picker(P[id])}],['⧉ Duplicar',()=>{const n=uid();P[n]={...structuredClone(P[id]),title:P[id].title+' (cópia)',at:Date.now()};save(n);open_(n)}],['➜ Mover para…',()=>menu(e,[['🏠 Raiz',()=>move(id,'')],...live().filter(k=>P[k].folder&&!inside(k,id)).map(k=>['📁 '+P[k].title,()=>move(id,k)])])],['🗑 Excluir',()=>rm(id)]]);
+const pageMenu=(e,id)=>menu(e,[['↗ Abrir',()=>open_(id)],['📄 Nova página dentro',()=>add(id)],['📁 Nova pasta dentro',()=>folder(id)],['✏️ Renomear',async()=>{const a=await ask({title:'Renomear',value:P[id].title,ok:'Salvar'});if(a&&P[id]){P[id].title=a.v;save(id);draw()}}],['😀 Trocar ícone',()=>{open_(id);picker(P[id])}],['⧉ Duplicar',()=>{const n=uid();P[n]={...structuredClone(P[id]),title:P[id].title+' (cópia)',at:Date.now()};delete P[n].noc;delete P[n].share;save(n);open_(n)}],['➜ Mover para…',()=>menu(e,[['🏠 Raiz',()=>move(id,'')],...live().filter(k=>P[k].folder&&!inside(k,id)).map(k=>['📁 '+P[k].title,()=>move(id,k)])])],['🗑 Excluir',()=>rm(id)]]);
 function list(){const q=$('#q').value.toLowerCase(),L=$('#list');L.textContent='';
 const all=live().sort((a,b)=>!!P[b].fav-!!P[a].fav||!!P[b].folder-!!P[a].folder||P[a].at-P[b].at);
 const row=(id,d)=>{const p=P[id],r=el('div',{className:'pg',draggable:true,oncontextmenu:e=>pageMenu(e,id),ondragstart:e=>e.dataTransfer.setData('text/plain',id),ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();e.stopPropagation();move(e.dataTransfer.getData('text/plain'),id)}},
@@ -130,6 +130,7 @@ const STATUS={ok:'🟢 Funcionando',test:'🟡 Em teste',bad:'🔴 Quebrado'};
 function ficha(p){const m=p.meta||{},set=(k,v)=>{(p.meta||={})[k]=v;save()};
 const box=el('div',{className:'card'}),codes=()=>p.blocks.filter(b=>b.t==='code');
 const line=codes().flatMap(b=>(b.v||'').split('\n')).find(l=>/^\s*loadstring\s*\(/.test(l));
+if(isAdm()&&(loader(p)||p.noc))box.append(el('button',{textContent:p.noc?'⛔ Tirar da NOC':'🎮 Mostrar para a NOC',onclick:()=>{p.noc=!p.noc;save();draw()}}));
 if(line){const big=el('button',{className:'ls',textContent:'⚡ Copiar loadstring',onclick:async()=>{await navigator.clipboard.writeText(line.trim());big.textContent='Copiado ✓'}});box.append(big)}
 const sel=el('select',{onchange:()=>{set('status',sel.value);list()}});sel.add(new Option('⚪ Sem status',''));Object.entries(STATUS).forEach(([v,t])=>sel.add(new Option(t,v)));sel.value=m.status||'';
 const inp=(k,ph,type='text')=>el('input',{type,placeholder:ph,title:ph,value:m[k]||'',oninput:e=>set(k,e.target.value)});
@@ -151,7 +152,7 @@ try{const[I,U]=await Promise.all([getDocs(collection(fs,'invites')),getDocs(coll
 inv.append(btn('＋ Gerar convite',async()=>{const c=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');await setDoc(doc(fs,'invites',c),{at:Date.now()});draw()}));
 I.forEach(x=>inv.append(row(x.id,btn('Copiar',()=>navigator.clipboard.writeText(x.id)),btn('Revogar',async()=>{await deleteDoc(x.ref);draw()}))));
 if(U.empty)us.append(row('Nenhum convidado ainda.'));
-U.forEach(x=>{const u=x.data();us.append(row(u.email+(u.blocked?' (bloqueado)':''),btn(u.blocked?'Desbloquear':'Bloquear',async()=>{await updateDoc(x.ref,{blocked:!u.blocked});draw()}),btn(u.casal?'💞 Tirar do mural':'💞 Liberar mural',async()=>{await updateDoc(x.ref,{casal:!u.casal});draw()}),btn('Redefinir senha',async()=>{await sendPasswordResetEmail(auth,u.email);alert('E-mail enviado.')})))})}
+U.forEach(x=>{const u=x.data();us.append(row(u.email+(u.blocked?' (bloqueado)':''),btn(u.blocked?'Desbloquear':'Bloquear',async()=>{await updateDoc(x.ref,{blocked:!u.blocked});draw()}),btn(u.casal?'💞 Tirar do mural':'💞 Liberar mural',async()=>{await updateDoc(x.ref,{casal:!u.casal});draw()}),btn(u.noc?'🎮 Tirar da NOC':'🎮 Marcar como NOC',async()=>{await updateDoc(x.ref,{noc:!u.noc});draw()}),btn('Redefinir senha',async()=>{await sendPasswordResetEmail(auth,u.email);alert('E-mail enviado.')})))})}
 catch(e){inv.append(row('⚠️ Publique o novo firestore.rules para usar esta aba.'))}}
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 function upload(w,h,fn){const i=el('input',{type:'file',accept:'image/*'});i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const m=await createImageBitmap(f),c=el('canvas'),x=c.getContext('2d');
@@ -205,7 +206,7 @@ function mural(M){const d=el('div',{id:'doc'},el('h1',{textContent:'💞 Mural H
 d.append(el('div',{className:'card'},t,el('button',{textContent:'Publicar',onclick:async()=>{const v=t.value.trim();if(!v)return;try{await setDoc(doc(collection(fs,'mural')),{v,by:auth.currentUser.email,at:Date.now()});t.value=''}catch(e){alert('Não consegui publicar.')}}})),ls);
 stopMural?.();stopMural=onSnapshot(collection(fs,'mural'),q=>{ls.replaceChildren(...q.docs.map(x=>({ref:x.ref,...x.data()})).sort((a,b)=>b.at-a.at).map(m=>el('div',{className:'card'},el('small',{textContent:m.by+' · '+new Date(m.at).toLocaleString('pt-BR')}),el('p',{style:'white-space:pre-wrap',textContent:m.v}),el('button',{textContent:'Apagar',onclick:()=>deleteDoc(m.ref).catch(()=>alert('Só o autor ou o admin apagam.'))}))))},()=>ls.textContent='Sem acesso. Publique as regras novas.')}
 $('#mu').onclick=()=>open_('@mural');
-function draw(){list();const M=$('#main');M.textContent='';$('#pop')?.remove();M.oncontextmenu=null;if(cur==='@home'&&ready)return home(M);if(cur==='@mural')return mural(M);if(cur==='@trash')return trash(M);if(cur==='@admin')return admin(M);const p=P[cur];
+function draw(){list();const M=$('#main');M.textContent='';$('#pop')?.remove();M.oncontextmenu=null;if(cur==='@home'&&ready)return home(M);if(cur==='@mural')return mural(M);if(cur==='@noc')return nocView(M);if(cur==='@trash')return trash(M);if(cur==='@admin')return admin(M);const p=P[cur];
 if(!p){M.append(el('div',{id:'doc'},el('p',{textContent:ready?'Crie sua primeira página no botão “Nova página”.':'Carregando…'})));return}
 const cv=el('div',{id:'cv'});const paint=()=>{if(typeof p.cover==='string'){cv.style.background=`url("${p.cover}") center/cover`}else cv.style.background=G[p.cover]||'transparent'};paint();
 const tools=el('div',{},el('button',{textContent:'🎨 Banners',onclick:e=>menu(e,['Pôr do sol','Céu','Oceano','Menta','Noite','Rosa','HOC NOC','Aço','Ametista','Matrix','Militar','Fogo'].map((n,i)=>[n,()=>{p.cover=i;save();draw()}]))}));
@@ -228,6 +229,19 @@ bar.append(el('button',{textContent:'🗑 Excluir página',onclick:()=>rm(cur)})
 doc.append(bar);M.append(cv,doc);M.querySelectorAll('textarea').forEach(fit)}
 $('#q').oninput=list;$('#nf').onclick=()=>folder();$('#list').ondragover=e=>e.preventDefault();$('#list').ondrop=e=>{e.preventDefault();move(e.dataTransfer.getData('text/plain'),'')};$('#new').onclick=()=>ready&&add();$('#mn').onclick=()=>document.body.classList.toggle('open');
 const ADMIN='kyow.kozlov@gmail.com';
+const isAdm=()=>auth.currentUser?.email===ADMIN;
+// Só um loadstring(game:HttpGet("https://..."))() puro é publicado, nunca outro código
+const LOADER=/^\s*loadstring\s*\(\s*game\s*:\s*HttpGet(Async)?\s*\(\s*(["'])https:\/\/[^"'\s]+\2\s*(,\s*true\s*)?\)\s*\)\s*\(\s*\)\s*;?\s*$/;
+const loader=p=>p.blocks.filter(b=>b.t==='code').flatMap(b=>(b.v||'').split('\n')).find(l=>LOADER.test(l))?.trim();
+// A NOC lê apenas esta cópia: título, banner e loadstring
+async function syncNoc(id){const p=P[id];if(!isAdm()||p?.noc===undefined)return;const ref=doc(fs,'vitrine',id),line=p.noc&&!p.del&&loader(p);
+if(line)await setDoc(ref,{title:p.title||'',cover:p.cover??0,loader:line,at:p.at||Date.now()});else await deleteDoc(ref)}
+async function nocView(M){const d=el('div',{id:'doc'},el('h1',{textContent:'🎮 Scripts NOC'}));M.append(d);
+try{const q=await getDocs(collection(fs,'vitrine'));if(!q.docs.length)d.append(el('p',{textContent:'Nenhum script liberado ainda.'}));
+q.docs.map(x=>x.data()).sort((a,b)=>b.at-a.at).forEach(v=>{const bn=el('div',{style:'aspect-ratio:4/1;border-radius:8px'});bn.style.background=typeof v.cover==='string'?`url("${v.cover}") center/cover`:G[v.cover]||'transparent';
+const bt=el('button',{className:'ls',textContent:'⚡ Copiar loadstring',onclick:async()=>{await navigator.clipboard.writeText(v.loader);bt.textContent='Copiado ✓'}});
+d.append(el('div',{className:'card'},bn,el('b',{textContent:v.title||'Sem título'}),el('br'),bt))})}catch(e){d.append(el('p',{textContent:'Sem acesso ou não consegui carregar.'}))}}
+$('#noc').onclick=()=>open_('@noc');
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
 const say=t=>$('#msg').textContent=t;let signing=false;
 $('#fm').onsubmit=async e=>{e.preventDefault();const up=e.submitter?.name==='up',email=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,code=$('#cd').value.trim();say('Aguarde…');
@@ -245,7 +259,7 @@ let started=false;
 async function enter(user){if(started)return;const admin=user.email===ADMIN;
 if(admin&&!user.emailVerified){await sendEmailVerification(user).catch(()=>{});await signOut(auth);return say('Confirme o link no seu e-mail e entre de novo.')}
 if(!admin){const d=await getDoc(doc(fs,'users',user.uid));if(!d.exists()||d.data().blocked){await signOut(auth);return say('Conta sem acesso.')}}
-started=true;$('#au').hidden=true;$('#adm').hidden=!admin;if(admin)skin(localStorage.getItem('tema'));cur='@home';
+const me=admin?{}:(await getDoc(doc(fs,'users',user.uid))).data();started=true;$('#au').hidden=true;$('#adm').hidden=!admin;$('#mu').hidden=!admin&&!me.casal;$('#noc').hidden=!admin&&!me.noc;if(admin)skin(localStorage.getItem('tema'));cur='@home';
 const base=collection(fs,'users',user.uid,'pages');
 col={doc:id=>({set:v=>setDoc(doc(base,id),v),delete:()=>deleteDoc(doc(base,id))}),onSnapshot:(f,g)=>onSnapshot(base,{includeMetadataChanges:true},f,g)};
 draw();
