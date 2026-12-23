@@ -191,7 +191,7 @@ const row=(t,...k)=>el('div',{className:'row'},el('span',{textContent:t}),...k);
 const inv=card('🎟 Convites disponíveis'),us=card('👥 Usuários'),bk=card('💾 Backup das minhas páginas');
 bk.append(row(Object.keys(P).length+' páginas',btn('Exportar',()=>{el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'})),download:'cebep-backup.json'}).click()}),btn('Importar',()=>{const i=el('input',{type:'file',accept:'.json'});i.onchange=async()=>{try{const o=JSON.parse(await i.files[0].text());let n=0;for(const[k,v]of Object.entries(o))if(v&&Array.isArray(v.blocks)&&typeof v.icon==='string'){P[k]=v;save(k);n++}alert(n+' páginas importadas.');draw()}catch(e){alert('Arquivo inválido.')}};i.click()})));
 try{const[I,U]=await Promise.all([getDocs(collection(fs,'invites')),getDocs(collection(fs,'users'))]);
-inv.append(btn('＋ Gerar convite',async()=>{const c=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');await setDoc(doc(fs,'invites',c),{at:Date.now()});draw()}));
+inv.append(btn('＋ Gerar convite',async()=>{const c='CEBEP-'+[...crypto.getRandomValues(new Uint8Array(8))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');await setDoc(doc(fs,'invites',c),{at:Date.now()});draw()}));
 I.forEach(x=>inv.append(row(x.id,btn('Copiar',()=>navigator.clipboard.writeText(x.id)),btn('Revogar',async()=>{await deleteDoc(x.ref);draw()}))));
 if(U.empty)us.append(row('Nenhum convidado ainda.'));
 U.forEach(x=>{const u=x.data();us.append(row(u.email+(u.blocked?' (bloqueado)':''),btn(u.blocked?'Desbloquear':'Bloquear',async()=>{await updateDoc(x.ref,{blocked:!u.blocked});draw()}),btn(u.casal?'💞 Tirar do mural':'💞 Liberar mural',async()=>{await updateDoc(x.ref,{casal:!u.casal});draw()}),btn(u.noc?'🎮 Tirar da NOC':'🎮 Marcar como NOC',async()=>{await updateDoc(x.ref,{noc:!u.noc});draw()}),btn('Redefinir senha',async()=>{await sendPasswordResetEmail(auth,u.email);alert('E-mail enviado.')})))})}
@@ -309,9 +309,9 @@ M.append(cv,d);fit(notas)}
 $('#noc').onclick=()=>open_('@noc');
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
 const say=t=>$('#msg').textContent=t;let signing=false;
-$('#fm').onsubmit=async e=>{e.preventDefault();const up=e.submitter?.name==='up',email=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,code=$('#cd').value.trim();say('Aguarde…');
+$('#fm').onsubmit=async e=>{e.preventDefault();const up=e.submitter?.name==='up',email=$('#em').value.trim().toLowerCase(),pw=$('#pw').value,code=$('#cd').value.trim().toUpperCase();say('Aguarde…');
 try{if(!up){await signInWithEmailAndPassword(auth,email,pw);return}
-if(email!==ADMIN&&!/^[A-Z0-9]{8}$/.test(code))return say('Informe um código de convite válido.');
+if(email!==ADMIN&&!/^(CEBEP-)?[A-Z0-9]{8}$/.test(code))return say('Informe um código de convite válido.');
 signing=true;const {user}=await createUserWithEmailAndPassword(auth,email,pw);
 if(email===ADMIN){await sendEmailVerification(user);await signOut(auth);say('Confirme o link enviado ao seu e-mail e depois entre.')}
 else{const w=writeBatch(fs);w.set(doc(fs,'users',user.uid),{email,invite:code});w.delete(doc(fs,'invites',code));
