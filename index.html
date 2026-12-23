@@ -9,7 +9,7 @@
 :root[data-theme=dark]{--bg:#191919;--side:#202020;--tx:#e6e6e4;--mu:#8f8f8c;--ln:#333;--hv:#2d2d2d;color-scheme:dark}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
 button,input,textarea,select{font:inherit;color:inherit;background:none;border:0}button,select{cursor:pointer;border-radius:5px;padding:4px 8px}button:hover{background:var(--hv)}
-aside{width:250px;flex:none;background:var(--side);padding:12px;overflow:auto}aside>*{width:100%;text-align:left;margin-bottom:6px}#q{border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
+aside{width:330px;max-width:88vw;flex:none;background:var(--side);padding:12px;overflow:auto}aside>*{width:100%;text-align:left;margin-bottom:6px}#q{border:1px solid var(--ln);border-radius:6px;padding:6px 8px}
 .pg{display:flex}.pg button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pg button:first-child{flex:1}.on{background:var(--hv);font-weight:600}
 main{flex:1;overflow:auto;min-width:0}#cv{aspect-ratio:4/1;width:100%;position:relative;background-size:cover}#cv div{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}#cv button,#cv label{background:var(--bg);font-size:13px;padding:4px 8px;border-radius:5px;cursor:pointer}
 #doc{max-width:760px;margin:auto;padding:0 20px 120px}#ic{font-size:64px;width:100px;margin-top:-44px;position:relative}#ti{font-size:36px;font-weight:700;width:100%}
@@ -35,6 +35,10 @@ table{border-collapse:collapse;width:100%}td{border:1px solid var(--ln);padding:
 .card span img{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.25em;border-radius:4px}#ic img,.pg img{width:1em;height:1em;object-fit:cover;vertical-align:middle;border-radius:4px}.card{border:1px solid var(--ln);border-radius:8px;padding:12px;margin:12px 0}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}.row span{flex:1;min-width:150px;overflow-wrap:anywhere}.card button{border:1px solid var(--ln)}
 @media(max-width:700px){#mn{display:block}aside{position:fixed;z-index:2;top:0;bottom:0;padding-top:calc(env(safe-area-inset-top,0px) + 52px);display:none}body.open aside{display:block}}
 #au{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;overflow:auto;padding:20px}#au[hidden]{display:none}#au form{margin:auto;width:100%;max-width:320px;display:grid;gap:10px}#au input,#au button{border:1px solid var(--ln);border-radius:6px;padding:9px}
+.pg>button:first-of-type{display:flex;align-items:center;gap:6px;min-width:0}
+.pg .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg .stb{flex:none;font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid}
+.stb.ok{border-color:#3ecf6e}.stb.test{border-color:#e8c33a}.stb.bad{border-color:#ff5468}
 </style></head><body>
 <div id="au"><form id="fm"><svg class="logo" viewBox="0 0 220 64" role="img" aria-label="CEBEP Cyber Café"><defs><linearGradient id="LG" x1="0" x2="1"><stop stop-color="#00f0ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><g fill="none" stroke="url(#LG)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z"/><path d="M18 30h24v9a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9zM42 32h3a4.5 4.5 0 0 1 0 9h-3M24 37h7M27.500 33.500v7"/><path class="steam" d="M24 24q-3-4 0-8M31 24q-3-4 0-8M38 24q-3-4 0-8"/></g><circle cx="35" cy="35" r="1.6" fill="#ff2bd6"/><circle cx="37.500" cy="39" r="1.600" fill="#00f0ff"/><text x="68" y="35" font-size="32" font-weight="900" font-style="italic" fill="url(#LG)" textLength="140">CEBEP</text><text x="70" y="52" font-size="11" fill="currentColor" textLength="136">CYBER CAFÉ</text></svg><b style="text-align:center">NOTES</b>
 <input id="em" type="email" placeholder="E-mail" required autocomplete="email">
@@ -78,7 +82,7 @@ const pageMenu=(e,id)=>menu(e,[['↗ Abrir',()=>open_(id)],['📄 Nova página d
 function list(){const q=$('#q').value.toLowerCase(),L=$('#list');L.textContent='';
 const all=live().sort((a,b)=>!!P[b].fav-!!P[a].fav||!!P[b].folder-!!P[a].folder||P[a].at-P[b].at);
 const row=(id,d)=>{const p=P[id],r=el('div',{className:'pg',draggable:true,oncontextmenu:e=>pageMenu(e,id),ondragstart:e=>e.dataTransfer.setData('text/plain',id),ondragover:e=>e.preventDefault(),ondrop:e=>{e.preventDefault();e.stopPropagation();move(e.dataTransfer.getData('text/plain'),id)}},
-el('button',{className:id===cur?'on':'',onclick:()=>{if(p.folder){p.closed=id===cur?!p.closed:false;save(id)}open_(id)}},p.folder?(p.closed?'▸ ':'▾ '):'',ico(p.icon),' '+(p.fav?'★ ':'')+(p.pin?'🔒 ':'')+(p.title||'Sem título')+(p.meta?.status?' '+STATUS[p.meta.status].slice(0,2):'')),
+el('button',{className:id===cur?'on':'',onclick:()=>{if(p.folder){p.closed=id===cur?!p.closed:false;save(id)}open_(id)}},p.folder?(p.closed?'▸ ':'▾ '):'',ico(p.icon),el('span',{className:'nm',textContent:(p.fav?'★ ':'')+(p.pin?'🔒 ':'')+(p.title||'Sem título'),title:p.title||''}),...(STATUS[p.meta?.status]?[el('span',{className:'stb '+p.meta.status,textContent:STATUS[p.meta.status]})]:[])),
 el('button',{textContent:'⋯',title:'Opções',onclick:e=>pageMenu(e,id)}),el('button',{textContent:'×',title:'Excluir',onclick:()=>rm(id)}));r.style.paddingLeft=d*14+'px';L.append(r);if(!q&&!p.closed&&d<20)all.filter(c=>P[c].parent===id).forEach(c=>row(c,d+1))};
 all.filter(id=>q?(P[id].title+' '+(P[id].tags||'')+(P[id].pin?'':P[id].blocks.map(b=>(b.v||'')+' '+(b.body||'')+' '+(b.name||'')).join(' '))).toLowerCase().includes(q):!all.includes(P[id].parent)).forEach(id=>row(id,0))}
 const ico=v=>/^(data:|https:)/.test(v)?el('img',{src:v,alt:''}):v;
@@ -126,7 +130,7 @@ function view(){const pre=el('pre',{tabIndex:0,title:'Clique para editar',onclic
 if(window.hljs&&b.v)pre.innerHTML=hljs.highlight(b.v,{language:lang.value}).value;else pre.textContent=b.v||'Clique para escrever o código';body.replaceChildren(el('div',{className:'code-w'},nums(),pre))}
 function edit(){const n=nums(),t=el('textarea',{value:b.v||'',spellcheck:false,wrap:'off',oninput:()=>{b.v=t.value;n.textContent=nums().textContent;fit(t);save()},onblur:view,onkeydown:e=>{if(e.key==='Tab'){e.preventDefault();t.setRangeText('    ',t.selectionStart,t.selectionEnd,'end');t.oninput()}}});body.replaceChildren(el('div',{className:'code-w'},n,t));fit(t);t.focus({preventScroll:true})}
 view();box.append(el('header',{},lang,find,count,dl,cp),body);return box}
-const STATUS={ok:'🟢 Funcionando',test:'🟡 Em teste',bad:'🔴 Quebrado'};
+const STATUS={ok:'🟢 Disponível',test:'🟡 Em teste',bad:'🔴 Quebrado'};
 function ficha(p){const m=p.meta||{},set=(k,v)=>{(p.meta||={})[k]=v;save()};
 const box=el('div',{className:'card'}),codes=()=>p.blocks.filter(b=>b.t==='code');
 const line=codes().flatMap(b=>(b.v||'').split('\n')).find(l=>/^\s*loadstring\s*\(/.test(l));
