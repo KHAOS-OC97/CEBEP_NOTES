@@ -44,7 +44,15 @@ table{border-collapse:collapse;width:100%}td{border:1px solid var(--ln);padding:
 .pg .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pg .stb{flex:none;font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid}
 .stb.ok{border-color:#3ecf6e}.stb.test{border-color:#e8c33a}.stb.bad{border-color:#ff5468}
-</style></head><body>
+</style><style>
+html.hocnoc aside{background:linear-gradient(170deg,#43081a,#220a22 48%,#2b0f52);border-right:2px solid;border-image:linear-gradient(#ff2a4d,#a855f7) 1}
+html.hocnoc main{background:radial-gradient(ellipse at 0 0,#ff2a4d2e,transparent 55%),radial-gradient(ellipse at 100% 0,#a855f738,transparent 55%),var(--bg)}
+html.hocnoc .card{border-color:#a3254a #6d32c9 #6d32c9 #a3254a}
+html.hocnoc .pg button.on{background:linear-gradient(90deg,#ff2a4d55,#a855f755)}
+html.hocnoc .card .ls{background:linear-gradient(90deg,#e11d48,#7c3aed)}
+html.hocnoc .gal:hover{border-color:#ff2a4d #a855f7 #a855f7 #ff2a4d}
+</style>
+</head><body>
 <div id="au"><form id="fm"><svg class="logo" viewBox="0 0 220 64" role="img" aria-label="CEBEP Cyber Café"><defs><linearGradient id="LG" x1="0" x2="1"><stop stop-color="#00f0ff"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#ff2bd6"/></linearGradient></defs><g fill="none" stroke="url(#LG)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z"/><path d="M18 30h24v9a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9zM42 32h3a4.5 4.5 0 0 1 0 9h-3M24 37h7M27.500 33.500v7"/><path class="steam" d="M24 24q-3-4 0-8M31 24q-3-4 0-8M38 24q-3-4 0-8"/></g><circle cx="35" cy="35" r="1.6" fill="#ff2bd6"/><circle cx="37.500" cy="39" r="1.600" fill="#00f0ff"/><text x="68" y="35" font-size="32" font-weight="900" font-style="italic" fill="url(#LG)" textLength="140">CEBEP</text><text x="70" y="52" font-size="11" fill="currentColor" textLength="136">CYBER CAFÉ</text></svg><b style="text-align:center">NOTES</b>
 <input id="em" type="email" placeholder="E-mail" required autocomplete="email">
 <input id="pw" type="password" placeholder="Senha (mín. 6)" required minlength="6" autocomplete="current-password">
@@ -203,8 +211,8 @@ sec('★ Favoritos',k.filter(i=>P[i].fav));sec('🕘 Recentes',k.sort((a,b)=>(P[
 function trash(M){const d=el('div',{id:'doc'},el('h1',{textContent:'🗑 Lixeira (15 dias)'}));M.append(d);Object.keys(P).filter(i=>P[i].del).forEach(i=>d.append(el('div',{className:'card row'},el('span',{textContent:P[i].title||'Sem título'}),el('button',{textContent:'Restaurar',onclick:()=>{delete P[i].del;save(i);draw()}}),el('button',{textContent:'Apagar de vez',onclick:async()=>{if(await ask({title:'Apagar de vez?',ok:'Apagar',danger:true})){delete P[i];save(i);draw()}}}))))}
 const TPL={'📜 Script':['code','text'],'🔑 Conta':['text','text','link'],'☑ Lista':['todo','todo','todo'],'📔 Diário':['h','text']};
 const models=e=>menu(e,Object.entries(TPL).map(([n,b])=>[n,()=>{add();const p=P[cur];p.title=n.slice(n.indexOf(' ')+1);p.icon=n.split(' ')[0];p.blocks=b.map(t=>({t,v:''}));save();draw()}]));
-const SKINS={'Padrão':null,'HOC NOC':['#12081c','#1d0b2b','#f5eaff','#5b2a7a'],'Cyberpunk':['#0d0f1f','#151935','#e6fbff','#1f6f8b'],'Matrix':['#020a04','#06150a','#7dff9b','#145c2a'],'Militar':['#161a12','#20261a','#e4e6d5','#4b5536']};
-function skin(n){const v=SKINS[n],R=document.documentElement.style;['--bg','--side','--tx','--ln'].forEach((k,i)=>v?R.setProperty(k,v[i]):R.removeProperty(k));v?R.setProperty('--hv',v[3]+'88'):R.removeProperty('--hv')}
+const SKINS={'Padrão':null,'HOC NOC':['#13070f','#24091f','#fbeaf2','#7a2660'],'Cyberpunk':['#0d0f1f','#151935','#e6fbff','#1f6f8b'],'Matrix':['#020a04','#06150a','#7dff9b','#145c2a'],'Militar':['#161a12','#20261a','#e4e6d5','#4b5536']};
+function skin(n){const v=SKINS[n],R=document.documentElement.style;document.documentElement.classList.toggle('hocnoc',n==='HOC NOC');['--bg','--side','--tx','--ln'].forEach((k,i)=>v?R.setProperty(k,v[i]):R.removeProperty(k));v?R.setProperty('--hv',v[3]+'88'):R.removeProperty('--hv')}
 G.push('linear-gradient(120deg,#ff003c,#12001f 50%,#00c8ff)','linear-gradient(120deg,#0f2027,#2c5364)','linear-gradient(120deg,#41295a,#2f0743)','linear-gradient(120deg,#000,#0f9b0f)','linear-gradient(120deg,#3a4a2a,#8a8f5a)','linear-gradient(120deg,#f12711,#f5af19)');
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.body.classList.add('open');$('#q').select()}});
 $('#q').onkeydown=e=>{if(e.key==='Enter')$('#list button')?.click()};
@@ -287,7 +295,7 @@ let started=false;
 async function enter(user){if(started)return;const admin=user.email===ADMIN;
 if(admin&&!user.emailVerified){await sendEmailVerification(user).catch(()=>{});await signOut(auth);return say('Confirme o link no seu e-mail e entre de novo.')}
 if(!admin){const d=await getDoc(doc(fs,'users',user.uid));if(!d.exists()||d.data().blocked){await signOut(auth);return say('Conta sem acesso.')}}
-const me=admin?{}:(await getDoc(doc(fs,'users',user.uid))).data();started=true;$('#au').hidden=true;$('#adm').hidden=!admin;$('#mu').hidden=!admin&&!me.casal;$('#noc').hidden=!admin&&!me.noc;if(admin)skin(localStorage.getItem('tema'));cur='@home';
+const me=admin?{}:(await getDoc(doc(fs,'users',user.uid))).data();started=true;$('#au').hidden=true;$('#adm').hidden=!admin;$('#mu').hidden=!admin&&!me.casal;$('#noc').hidden=!admin&&!me.noc;if(admin)skin(localStorage.getItem('tema'));else if(me.noc)skin('HOC NOC');cur='@home';
 const base=collection(fs,'users',user.uid,'pages');
 col={doc:id=>({set:v=>setDoc(doc(base,id),v),delete:()=>deleteDoc(doc(base,id))}),onSnapshot:(f,g)=>onSnapshot(base,{includeMetadataChanges:true},f,g)};
 draw();
