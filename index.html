@@ -223,7 +223,7 @@ function mural(M){const d=el('div',{id:'doc'},el('h1',{textContent:'💞 Mural H
 d.append(el('div',{className:'card'},t,el('button',{textContent:'Publicar',onclick:async()=>{const v=t.value.trim();if(!v)return;try{await setDoc(doc(collection(fs,'mural')),{v,by:auth.currentUser.email,at:Date.now()});t.value=''}catch(e){alert('Não consegui publicar.')}}})),ls);
 stopMural?.();stopMural=onSnapshot(collection(fs,'mural'),q=>{ls.replaceChildren(...q.docs.map(x=>({ref:x.ref,...x.data()})).sort((a,b)=>b.at-a.at).map(m=>el('div',{className:'card'},el('small',{textContent:m.by+' · '+new Date(m.at).toLocaleString('pt-BR')}),el('p',{style:'white-space:pre-wrap',textContent:m.v}),el('button',{textContent:'Apagar',onclick:()=>deleteDoc(m.ref).catch(()=>alert('Só o autor ou o admin apagam.'))}))))},()=>ls.textContent='Sem acesso. Publique as regras novas.')}
 $('#mu').onclick=()=>open_('@mural');
-function draw(){list();const M=$('#main');M.textContent='';$('#pop')?.remove();M.oncontextmenu=null;if(cur==='@home'&&ready)return home(M);if(cur==='@mural')return mural(M);if(cur==='@noc')return nocView(M);if(cur==='@trash')return trash(M);if(cur==='@admin')return admin(M);const p=P[cur];
+function draw(){list();const M=$('#main');M.textContent='';$('#pop')?.remove();M.oncontextmenu=null;if(cur==='@home'&&ready)return home(M);if(cur==='@mural')return mural(M);if(String(cur).startsWith('@noc'))return nocView(M);if(cur==='@trash')return trash(M);if(cur==='@admin')return admin(M);const p=P[cur];
 if(!p){M.append(el('div',{id:'doc'},el('p',{textContent:ready?'Crie sua primeira página no botão “Nova página”.':'Carregando…'})));return}
 const cv=el('div',{id:'cv'});const paint=()=>{if(typeof p.cover==='string'){cv.style.background=`url("${p.cover}") center/cover`}else cv.style.background=G[p.cover]||'transparent'};paint();
 const tools=el('div',{},el('button',{textContent:'🎨 Banners',onclick:e=>menu(e,['Pôr do sol','Céu','Oceano','Menta','Noite','Rosa','HOC NOC','Aço','Ametista','Matrix','Militar','Fogo'].map((n,i)=>[n,()=>{p.cover=i;save();draw()}]))}));
@@ -249,15 +249,26 @@ const ADMIN='kyow.kozlov@gmail.com';
 const isAdm=()=>auth.currentUser?.email===ADMIN;
 // Só um loadstring(game:HttpGet("https://..."))() puro é publicado, nunca outro código
 const LOADER=/^\s*loadstring\s*\(\s*game\s*:\s*HttpGet(Async)?\s*\(\s*(["'])https:\/\/[^"'\s]+\2\s*(,\s*true\s*)?\)\s*\)\s*\(\s*\)\s*;?\s*$/;
-const loader=p=>p.blocks.filter(b=>b.t==='code').flatMap(b=>(b.v||'').split('\n')).find(l=>LOADER.test(l))?.trim();
+const loader=p=>p.blocks.filter(b=>b.t==='code').flatMap(b=>(b.v||'').split('\n')).concat(p.meta?.link||'').find(l=>LOADER.test(l))?.trim();
 // A NOC lê apenas esta cópia: título, banner e loadstring
 async function syncNoc(id){const p=P[id];if(!isAdm()||p?.noc===undefined)return;const ref=doc(fs,'vitrine',id),line=p.noc&&!p.del&&loader(p);
-if(line)await setDoc(ref,{title:p.title||'',cover:p.cover??0,loader:line,at:p.at||Date.now(),ord:p.ord??p.at??Date.now()});else await deleteDoc(ref)}
-async function nocView(M){const d=el('div',{id:'doc'},el('h1',{textContent:'🎮 Scripts NOC'}));M.append(d);
-try{const q=await getDocs(collection(fs,'vitrine'));if(!q.docs.length)d.append(el('p',{textContent:'Nenhum script liberado ainda.'}));
-q.docs.map(x=>x.data()).sort((a,b)=>(a.ord??a.at)-(b.ord??b.at)).forEach(v=>{const bn=el('div',{style:'aspect-ratio:4/1;border-radius:8px'});bn.style.background=typeof v.cover==='string'?`url("${v.cover}") center/cover`:G[v.cover]||'transparent';
-const bt=el('button',{className:'ls',textContent:'⚡ Copiar loadstring',onclick:async()=>{await navigator.clipboard.writeText(v.loader);bt.textContent='Copiado ✓'}});
-d.append(el('div',{className:'card'},bn,el('b',{textContent:v.title||'Sem título'}),el('br'),bt))})}catch(e){d.append(el('p',{textContent:'Sem acesso ou não consegui carregar.'}))}}
+if(line)await setDoc(ref,{title:p.title||'',cover:p.cover??0,loader:line,status:p.meta?.status||'',game:p.meta?.game||'',date:p.meta?.date||'',notes:p.meta?.notes||'',at:p.at||Date.now(),ord:p.ord??p.at??Date.now()});else await deleteDoc(ref)}
+async function nocView(M){const rota=cur,id=rota.slice(5);let docs;
+try{docs=(await getDocs(collection(fs,'vitrine'))).docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>(a.ord??a.at)-(b.ord??b.at))}catch(e){docs=null}
+if(cur!==rota)return;M.textContent='';const d=el('div',{id:'doc'});
+const capa=c=>typeof c==='string'?`url("${c}")`:G[c]||'none';
+const selo=v=>STATUS[v.status]?[el('span',{className:'stb '+v.status,textContent:STATUS[v.status]})]:[];
+const v=docs?.find(x=>x.id===id);
+if(!v){d.append(el('h1',{textContent:'🎮 Scripts NOC'}));
+if(!docs?.length)d.append(el('p',{textContent:docs?'Nenhum script liberado ainda.':'Sem acesso ou não consegui carregar.'}));
+(docs||[]).forEach(x=>{const c=el('div',{className:'card row gal',onclick:()=>open_('@noc:'+x.id)},el('span',{className:'nm',textContent:x.title||'Sem título'}),...selo(x),el('button',{textContent:'Abrir'}));c.style.setProperty('--c',capa(x.cover));d.append(c)});M.append(d);return}
+const cv=el('div',{id:'cv'});cv.style.background=typeof v.cover==='string'?capa(v.cover)+' center/cover':G[v.cover]||'transparent';
+const ro=(rotulo,value)=>el('input',{readOnly:true,value,title:rotulo,placeholder:rotulo});
+const copiar=el('button',{className:'ls',textContent:'⚡ Copiar loadstring',onclick:async()=>{await navigator.clipboard.writeText(v.loader);copiar.textContent='Copiado ✓'}});
+const notas=el('textarea',{readOnly:true,rows:3,value:v.notes||'',placeholder:'Sem notas de atualização'});
+d.append(el('p',{},el('button',{textContent:'← Voltar',onclick:()=>open_('@noc')})),el('h1',{textContent:v.title||'Sem título'}),
+el('div',{className:'card'},copiar,el('div',{className:'row'},ro('Status',STATUS[v.status]||'⚪ Sem status'),ro('Jogo',v.game||''),ro('Data',(v.date||'').split('-').reverse().join('/'))),el('div',{className:'row'},ro('Loadstring',v.loader)),notas));
+M.append(cv,d);fit(notas)}
 $('#noc').onclick=()=>open_('@noc');
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=getFirestore(app);
 const say=t=>$('#msg').textContent=t;let signing=false;
@@ -284,6 +295,6 @@ const slow=setTimeout(()=>st('Sem resposta. Recarregue a página.'),10000);
 col.onSnapshot(s=>{if(!ready&&s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(slow);
 const typing=$('#main').contains(document.activeElement),next={};s.docs.forEach(d=>next[d.id]=structuredClone(d.data()));
 Object.keys(P).forEach(k=>{if(timers[k]||(typing&&k===cur))next[k]=P[k]});Object.keys(timers).forEach(k=>{if(!P[k])delete next[k]});
-P=next;if(!String(cur).startsWith('@')&&(!P[cur]||P[cur].del))cur='@home';if(!s.metadata?.fromCache)Object.keys(P).filter(k=>P[k].del<Date.now()-15*864e5).forEach(k=>{delete P[k];save(k)});if(!ready){ready=true;st('Pronto ✓')}typing?list():draw()},()=>{clearTimeout(slow);st('⚠️ Não consegui carregar. Recarregue.')})}
+P=next;if(!String(cur).startsWith('@')&&(!P[cur]||P[cur].del))cur='@home';if(!s.metadata?.fromCache)Object.keys(P).filter(k=>P[k].del<Date.now()-15*864e5).forEach(k=>{delete P[k];save(k)});if(!ready){ready=true;st('Pronto ✓');Object.keys(P).filter(k=>P[k].noc).forEach(k=>syncNoc(k).catch(()=>st('⚠️ Não atualizei a tela da NOC.')))}typing?list():draw()},()=>{clearTimeout(slow);st('⚠️ Não consegui carregar. Recarregue.')})}
 const shared=new URLSearchParams(location.search).get('s');if(shared)viewShared(shared);else onAuthStateChanged(auth,u=>{if(u&&!signing)enter(u).catch(()=>say('⚠️ Sem acesso. Confira as regras do Firestore.'))});
 </script></body></html>
