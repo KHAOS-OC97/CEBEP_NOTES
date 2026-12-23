@@ -17,7 +17,7 @@ main{flex:1;overflow:auto;min-width:0}#cv{aspect-ratio:4/1;width:100%;position:r
 .cb{flex:1;min-width:0;background:#1e1e2e;color:#cdd6f4;border-radius:8px;overflow:hidden}.cb header{display:flex;justify-content:space-between;padding:4px 8px;background:#181825;font-size:12px}.cb header *{color:#a6adc8}
 .cb pre,.cb textarea{margin:0;padding:12px;width:100%;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:46px}.cb textarea{display:block;color:#cdd6f4}
 .hljs-keyword,.hljs-literal{color:#cba6f7}.hljs-string{color:#a6e3a1}.hljs-number{color:#fab387}.hljs-comment{color:#7f849c;font-style:italic}.hljs-title,.hljs-function .hljs-title{color:#89b4fa}.hljs-built_in,.hljs-type{color:#f9e2af}.hljs-attr,.hljs-property{color:#89dceb}.hljs-tag,.hljs-name{color:#f38ba8}
-#pop{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--side);border:1px solid var(--ln);border-radius:10px;padding:8px;max-height:90%;overflow:auto;width:min(360px,94vw)}#pop emoji-picker{width:100%}
+#pop{position:fixed;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--side);border:1px solid var(--ln);border-radius:10px;padding:8px;max-height:90%;overflow:auto;width:min(360px,94vw)}#pop emoji-picker{width:100%}#gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px;height:260px;overflow:auto;align-content:start}#gr img{width:32px;height:32px}#gr button{padding:4px}#pop select,#pop input{border:1px solid var(--ln);background:var(--side)}
 #ic img,.pg img{width:1em;height:1em;object-fit:cover;vertical-align:middle;border-radius:4px}.card{border:1px solid var(--ln);border-radius:8px;padding:12px;margin:12px 0}.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}.row span{flex:1;min-width:150px;overflow-wrap:anywhere}.card button{border:1px solid var(--ln)}
 @media(max-width:700px){#mn{display:block}aside{position:fixed;z-index:2;top:0;bottom:0;padding-top:calc(env(safe-area-inset-top,0px) + 52px);display:none}body.open aside{display:block}}
 #au{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;overflow:auto;padding:20px}#au[hidden]{display:none}#au form{margin:auto;width:100%;max-width:320px;display:grid;gap:10px}#au input,#au button{border:1px solid var(--ln);border-radius:6px;padding:9px}
@@ -47,13 +47,24 @@ function list(){const q=$('#q').value.toLowerCase(),L=$('#list');L.textContent='
 const all=Object.keys(P).sort((a,b)=>P[a].at-P[b].at);
 const row=(id,d)=>{const p=P[id];const r=el('div',{className:'pg'},el('button',{className:id===cur?'on':'',onclick:()=>{cur=id;document.body.classList.remove('open');draw()}},ico(p.icon),' '+(p.title||'Sem título')),el('button',{textContent:'＋',title:'Subpágina',onclick:()=>add(id)}));r.style.paddingLeft=d*14+'px';L.append(r);if(!q)all.filter(c=>P[c].parent===id).forEach(c=>row(c,d+1))};
 all.filter(id=>q?(P[id].title+' '+P[id].blocks.map(b=>(b.v||'')+' '+(b.name||'')).join(' ')).toLowerCase().includes(q):!P[P[id].parent]).forEach(id=>row(id,0))}
-const ico=v=>v.startsWith('data:')?el('img',{src:v,alt:''}):v;
+const ico=v=>/^(data:|https:)/.test(v)?el('img',{src:v,alt:''}):v;
 async function picker(p){$('#pop')?.remove();const pop=el('div',{id:'pop'});const set=v=>{p.icon=v;pop.remove();save();draw()};
 pop.append(el('div',{className:'row'},el('span',{textContent:'Escolha o ícone'}),el('button',{textContent:'🖼 Usar imagem',onclick:()=>upload(128,128,u=>set(u))}),el('button',{textContent:'✕',onclick:()=>pop.remove()})));
 const ex=el('div',{className:'row'});'★ ✦ ✧ ❖ ♛ ⚔ ☠ ⚡ ☯ ♠ ♣ ♥ ♦ ∞ ⌘ ✓ ➤ ◉ ▣ ♫ ツ ⛧ 〄 ꧁ ꧂ (ಠ_ಠ) (◕‿◕) ¯\\_(ツ)_/¯'.split(' ').forEach(c=>ex.append(el('button',{textContent:c,onclick:()=>set(c)})));
 document.body.append(pop);
-try{const V='https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/';const[{Picker},i]=await Promise.all([import(V+'index.js'),import(V+'i18n/pt_BR.js')]);const k=new Picker({locale:'pt',i18n:i.default,dataSource:'https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.6.0/pt/emojibase/data.json'});k.addEventListener('emoji-click',e=>set(e.detail.unicode));pop.append(k)}catch(e){pop.append(el('p',{textContent:'Não carreguei os emojis.'}))}
-pop.append(el('p',{textContent:'Símbolos e kaomojis'}),ex)}
+try{const V='https://cdn.jsdelivr.net/npm/emoji-picker-element@1.21.3/';const[{Picker},i]=await Promise.all([import(V+'index.js'),import(V+'i18n/pt_BR.js')]);const k=new Picker({locale:'pt',i18n:i.default,dataSource:'https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.6.1/pt/cldr/data.json'});k.addEventListener('emoji-click',e=>set(e.detail.unicode));pop.append(k)}catch(e){pop.append(el('p',{textContent:'Não carreguei os emojis.'}))}
+pop.append(pack(set),el('p',{textContent:'Símbolos e kaomojis'}),ex)}
+function pack(set){const box=el('div'),gr=el('div',{id:'gr'}),API='https://api.iconify.design/';let all=[],n=0,seq=0;
+const sel=el('select');[['anim','✨ Animados'],['fluent-emoji','Fluent 3D'],['fluent-emoji-flat','Fluent plano'],['noto-v1','Blobs'],['noto','Noto'],['twemoji','Twemoji (estilo Discord)'],['openmoji','OpenMoji'],['emojione','EmojiOne'],['fxemoji','FxEmoji'],['streamline-emojis','Streamline']].forEach(([v,t])=>sel.add(new Option(t,v)));
+const q=el('input',{placeholder:'Buscar em inglês (cat, fire…)'});
+const more=el('button',{textContent:'Mostrar mais',onclick:()=>page()});
+function page(){all.slice(n,n+=120).forEach(u=>gr.append(el('button',{onclick:()=>set(u)},el('img',{src:u,loading:'lazy',alt:'',onerror:e=>e.target.parentNode.remove()}))));more.hidden=n>=all.length}
+async function load(){const id=++seq,p=sel.value,t=q.value.trim().toLowerCase();gr.textContent='Carregando…';more.hidden=true;q.hidden=p==='anim';
+try{let list;if(p==='anim')list='1f600 1f602 1f923 1f60d 1f970 1f60e 1f929 1f973 1f62d 1f621 1f92f 1f631 1f914 1f634 1f480 1f47b 1f47d 1f916 1f4a9 1f525 2728 1f31f 26a1 1f4a5 1f4af 1f389 1f38a 2764_fe0f 1f9e1 1f49b 1f49a 1f499 1f49c 1f5a4 1f494 1f44d 1f44e 1f44f 1f64c 1f64f 1f4aa 1f440 1f680 1f308 1f984 1f436 1f431 1f438 1f419 1f40d'.split(' ').map(c=>`https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.gif`);
+else{const j=await(await fetch(t?`${API}search?query=${encodeURIComponent(t)}&prefix=${p}&limit=999`:`${API}collection?prefix=${p}`)).json();
+const names=t?j.icons.map(x=>x.split(':')[1]):[...new Set([...(j.uncategorized||[]),...Object.values(j.categories||{}).flat()])];list=names.map(x=>`${API}${p}/${x}.svg`)}
+if(id!==seq)return;all=list;n=0;gr.textContent=list.length?'':'Nada encontrado.';page()}catch(e){if(id===seq)gr.textContent='Não carregou. Confira a internet ou o bloqueador.'}}
+let w;sel.onchange=load;q.oninput=()=>{clearTimeout(w);w=setTimeout(load,400)};box.append(el('p',{textContent:'Emojis coloridos'}),el('div',{className:'row'},sel,q),gr,more);load();return box}
 function code(b){const box=el('div',{className:'cb'}),body=el('div');
 const lang=el('select',{onchange:()=>{b.lang=lang.value;save();view()}});['lua','javascript','python','xml','css','json','bash','sql','plaintext'].forEach(l=>lang.add(new Option(l,l)));lang.value=b.lang||'lua';
 const cp=el('button',{textContent:'📋 Copiar',onclick:async()=>{await navigator.clipboard.writeText(b.v||'');cp.textContent='Copiado ✓'}});
